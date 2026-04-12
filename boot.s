@@ -1,6 +1,7 @@
 .global _start
 .extern _kernel_end
-
+.global ttbr0_l0
+.global ttbr1_l0
 .section .boot.data, "aw"
 
 .align 8
@@ -16,7 +17,6 @@ ttbr0_l1:
     .space 4096
 ttbr0_l2_ram:
     .space 4096
-
 ttbr1_l0:
     .space 4096
 ttbr1_l1:
@@ -124,7 +124,9 @@ setup_ttbr1:
 
     ldr x0, =ttbr1_l0
     ldr x1, =ttbr1_l0
-    orr x1, x1, #0x003
+    orr x1, x1, #0x003          // valid + table/page
+    orr x1, x1, #(1 << 10)      // AF
+    orr x1, x1, #(3 << 8)       // inner shareable
     str x1, [x0, #(511 * 8)]
 
     ldr x0, =ttbr1_l1
@@ -138,10 +140,15 @@ setup_ttbr1:
     str x1, [x0, x13, lsl #3]
 
     ldr x20, =0x40100000
-    ldr x21, =_kernel_end
+    ldr x21, =_kernel_phys_end
     sub x21, x21, x20
+    
+    ldr x23, =0x400000
+    add x21, x21, x23
+
     add x21, x21, #0xFFF
     lsr x21, x21, #12
+
 
     ldr x0, =ttbr1_l3
     mov x22, x14

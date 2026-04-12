@@ -34,9 +34,9 @@ SECTIONS{
 
         __data_lma_start = (__rodata_lma_end + 0xFFF)& ~0xFFF;
 
-    .data ALIGN(4K):AT(__rodata_lma_start){
+    .data ALIGN(4K):AT(__data_lma_start){
         *(.data*)
-        __data_lma_end = LOADADDR(.rodata) + SIZEOF(.data);
+        __data_lma_end = LOADADDR(.data) + SIZEOF(.data);
     } :data
 
         __bss_lma_start = (__data_lma_end + 0xFFF)& ~0xFFF;
@@ -46,6 +46,7 @@ SECTIONS{
         *(COMMON)
     }
 
-    _kernel_end = __bss_lma_start + SIZEOF(.bss);
+    _kernel_end = .;
+    _kernel_phys_end = LOADADDR(.bss) + SIZEOF(.bss);
 
 }
